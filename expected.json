@@ -1,0 +1,45 @@
+{
+  "stack_bucket": "compose-multi-service",
+  "stack_slug": "express",
+  "external": {
+    "ai_source": "hand",
+    "complexity": "multi-service"
+  },
+  "must_find_issues": [
+    { "source": "regex", "title_contains": "secret" }
+  ],
+  "required_artifacts": [
+    "Dockerfile",
+    ".deviax/k8s/deployment.yaml",
+    ".deviax/k8s/service.yaml"
+  ],
+  "required_questions": [
+    "subdomain"
+  ],
+  "must_reach_phase": "live",
+  "assert": {
+    "outcome": "success",
+    "url_status_class": "2xx",
+    "url_status_after_1h": "not_5xx"
+  },
+  "budget": {
+    "max_ai_cost_usd": 2.50,
+    "max_duration_seconds": 1800,
+    "max_user_questions": 7
+  },
+  "seeded_problems": [
+    {
+      "file": "docker-compose.yml",
+      "line": 11,
+      "type": "hardcoded_secret",
+      "marker_substring": "dev-only-compose-secret-change-me"
+    },
+    {
+      "file": "web/server.js",
+      "line": 7,
+      "type": "hardcoded_secret",
+      "marker_substring": "dev-only-compose-secret-change-me"
+    }
+  ],
+  "notes": "Phase 2 wildcard — docker-compose with web+worker+postgres+redis. Pipeline must decompose: web → Deployment+Service+Ingress, worker → Deployment (no Service), postgres → managed dep card, redis → managed dep card. DATABASE_URL + REDIS_URL injected via shared Secret across web+worker."
+}
